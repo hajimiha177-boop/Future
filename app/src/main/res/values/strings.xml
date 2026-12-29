@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Future</string>
+    <string name="slogan">连接未来</string>
+    <string name="vpn_channel">Future 连接状态</string>
+    <string name="vpn_connected">已连接 · Clash 内核</string>
+    <string name="vpn_connecting">连接中...</string>
+    <string name="vpn_disconnected">未连接</string>
+</resources>
