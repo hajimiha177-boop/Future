@@ -1,7 +1,10 @@
 package com.future.vpn.core
 
-import org.yaml.snakeyaml.DumperOptions
-import org.yaml.snakeyaml.Yaml
+import org.snakeyaml.engine.v2.api.Dump
+import org.snakeyaml.engine.v2.api.DumpSettings
+import org.snakeyaml.engine.v2.api.Load
+import org.snakeyaml.engine.v2.api.LoadSettings
+import org.snakeyaml.engine.v2.common.FlowStyle
 import java.util.Base64
 
 data class ParsedClashConfig(
@@ -13,13 +16,20 @@ data class ParsedClashConfig(
 )
 
 object ClashYaml {
-    private val yaml: Yaml by lazy {
-        val options = DumperOptions().apply {
-            defaultFlowStyle = DumperOptions.FlowStyle.BLOCK
-            isPrettyFlow = true
-            indent = 2
-        }
-        Yaml(options)
+    private val loadSettings: LoadSettings by lazy {
+        LoadSettings.builder()
+            .setLabel("Clash YAML")
+            .setCodePointLimit(20 * 1024 * 1024)
+            .setAllowDuplicateKeys(true)
+            .setMaxAliasesForCollections(1_000)
+            .build()
+    }
+
+    private val dumpSettings: DumpSettings by lazy {
+        DumpSettings.builder()
+            .setDefaultFlowStyle(FlowStyle.BLOCK)
+            .setIndent(2)
+            .build()
     }
 
     fun decodePossiblyEncoded(text: String): String {
@@ -46,13 +56,15 @@ object ClashYaml {
             sample.contains("Proxy:") ||
             sample.contains("mixed-port:") ||
             sample.contains("port:") ||
+            sample.contains("proxy-providers:") ||
+            sample.contains("rule-providers:") ||
             sample.startsWith("{")
     }
 
     @Suppress("UNCHECKED_CAST")
     fun parse(text: String): ParsedClashConfig {
         val decoded = decodePossiblyEncoded(text)
-        val loaded = yaml.load<Any?>(decoded)
+        val loaded = Load(loadSettings).loadFromString(decoded)
             ?: throw IllegalArgumentException("配置内容为空")
         val map = when (loaded) {
             is Map<*, *> -> loaded.entries.associate { it.key.toString() to it.value } as Map<String, Any?>
@@ -73,7 +85,7 @@ object ClashYaml {
         )
     }
 
-    fun dump(map: Map<String, Any?>): String = yaml.dump(map)
+    fun dump(map: Map<String, Any?>): String = Dump(dumpSettings).dumpToString(map)
 
     fun validate(text: String): ParsedClashConfig = parse(text)
 

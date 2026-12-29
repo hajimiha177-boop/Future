@@ -75,6 +75,7 @@ adb install -r release/Future.apk
 
 - 应用名：Future
 - 包名：`com.future.vpn`
+- 版本：1.0.1（versionCode 2）
 - Min SDK 26 / Target SDK 35
 - 技术栈：Kotlin + Jetpack Compose + Material 3
 
