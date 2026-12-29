@@ -1,0 +1,86 @@
+# Future 内置演示配置 — 连接未来
+# 演示节点均指向 DIRECT，便于开箱体验界面与控制能力。
+# 导入真实 Clash 订阅后即可使用实际代理节点。
+
+mixed-port: 7890
+socks-port: 7891
+allow-lan: false
+bind-address: 127.0.0.1
+mode: rule
+log-level: info
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+external-controller: 127.0.0.1:9090
+secret: ""
+
+dns:
+  enable: true
+  listen: 127.0.0.1:1053
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  nameserver:
+    - 8.8.8.8
+    - 1.1.1.1
+  fallback:
+    - 8.8.4.4
+
+proxies: []
+
+proxy-groups:
+  - name: 节点选择
+    type: select
+    proxies:
+      - 自动选择
+      - 香港 · 演示
+      - 日本 · 演示
+      - 新加坡 · 演示
+      - 美国 · 演示
+      - 台湾 · 演示
+      - DIRECT
+
+  - name: 自动选择
+    type: url-test
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    proxies:
+      - 香港 · 演示
+      - 日本 · 演示
+      - 新加坡 · 演示
+      - 美国 · 演示
+      - 台湾 · 演示
+
+  - name: 香港 · 演示
+    type: select
+    proxies:
+      - DIRECT
+
+  - name: 日本 · 演示
+    type: select
+    proxies:
+      - DIRECT
+
+  - name: 新加坡 · 演示
+    type: select
+    proxies:
+      - DIRECT
+
+  - name: 美国 · 演示
+    type: select
+    proxies:
+      - DIRECT
+
+  - name: 台湾 · 演示
+    type: select
+    proxies:
+      - DIRECT
+
+rules:
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,198.18.0.0/16,DIRECT,no-resolve
+  - MATCH,节点选择
