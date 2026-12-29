@@ -12,8 +12,8 @@ android {
         applicationId = "com.future.vpn"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
@@ -94,7 +94,7 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.5")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("org.yaml:snakeyaml:2.3")
+    implementation("org.snakeyaml:snakeyaml-engine:2.8")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 
@@ -102,5 +102,5 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("org.json:json:20240303")
-    testImplementation("org.yaml:snakeyaml:2.3")
+    testImplementation("org.snakeyaml:snakeyaml-engine:2.8")
 }

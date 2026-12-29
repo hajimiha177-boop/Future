@@ -1,7 +1,7 @@
 -keep class hev.htproxy.TProxyService { *; }
 -keep class com.future.vpn.** { *; }
--keep class org.yaml.snakeyaml.** { *; }
--dontwarn org.yaml.snakeyaml.**
+-keep class org.snakeyaml.engine.** { *; }
+-dontwarn org.snakeyaml.engine.**
 -dontwarn okhttp3.**
 -dontwarn okio.**
 -keep class okhttp3.** { *; }

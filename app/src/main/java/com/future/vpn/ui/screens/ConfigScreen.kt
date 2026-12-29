@@ -71,6 +71,22 @@ fun ConfigScreen(
         Text("导入 Clash YAML 订阅或粘贴配置", color = TextMuted, fontSize = 13.sp)
         Spacer(Modifier.height(16.dp))
 
+        if (!state.configError.isNullOrBlank()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Danger.copy(alpha = 0.12f))
+                    .border(1.dp, Danger.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
+                    .padding(12.dp),
+            ) {
+                Text("导入失败", color = Danger, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.height(4.dp))
+                Text(state.configError.orEmpty(), color = TextPrimary, fontSize = 13.sp)
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -90,7 +106,7 @@ fun ConfigScreen(
             )
             Spacer(Modifier.height(8.dp))
             Button(
-                onClick = { onImportUrl(url) },
+                onClick = { onImportUrl(url.trim()) },
                 enabled = url.isNotBlank() && !state.configBusy,
                 colors = ButtonDefaults.buttonColors(containerColor = CyanGlow, contentColor = Obsidian),
             ) { Text(if (state.configBusy) "导入中…" else "下载并导入") }

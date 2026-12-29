@@ -40,6 +40,7 @@ data class FutureUiState(
     val activeProfileId: String = "builtin",
     val toast: String? = null,
     val configBusy: Boolean = false,
+    val configError: String? = null,
 )
 
 class FutureViewModel(application: Application) : AndroidViewModel(application) {
@@ -191,30 +192,58 @@ class FutureViewModel(application: Application) : AndroidViewModel(application) 
 
     fun importUrl(url: String) {
         viewModelScope.launch {
-            _state.update { it.copy(configBusy = true) }
+            _state.update { it.copy(configBusy = true, configError = null) }
             try {
                 val meta = withContext(Dispatchers.IO) { profiles.importFromUrl(url.trim()) }
                 prefs.activeProfileId = meta.id
                 reloadProfiles()
                 loadOfflineNodes()
-                _state.update { it.copy(configBusy = false, activeProfileId = meta.id, toast = "订阅导入成功") }
-            } catch (e: Exception) {
-                _state.update { it.copy(configBusy = false, toast = "导入失败：${e.message}") }
+                _state.update {
+                    it.copy(
+                        configBusy = false,
+                        activeProfileId = meta.id,
+                        configError = null,
+                        toast = "订阅导入成功：${meta.name}",
+                    )
+                }
+            } catch (t: Throwable) {
+                val reason = t.message?.takeIf { it.isNotBlank() } ?: t.javaClass.simpleName
+                _state.update {
+                    it.copy(
+                        configBusy = false,
+                        configError = reason,
+                        toast = "导入失败：$reason",
+                    )
+                }
             }
         }
     }
 
     fun importRaw(yaml: String) {
         viewModelScope.launch {
-            _state.update { it.copy(configBusy = true) }
+            _state.update { it.copy(configBusy = true, configError = null) }
             try {
                 val meta = withContext(Dispatchers.IO) { profiles.importRaw(yaml) }
                 prefs.activeProfileId = meta.id
                 reloadProfiles()
                 loadOfflineNodes()
-                _state.update { it.copy(configBusy = false, activeProfileId = meta.id, toast = "配置已保存") }
-            } catch (e: Exception) {
-                _state.update { it.copy(configBusy = false, toast = "配置无效：${e.message}") }
+                _state.update {
+                    it.copy(
+                        configBusy = false,
+                        activeProfileId = meta.id,
+                        configError = null,
+                        toast = "配置已保存",
+                    )
+                }
+            } catch (t: Throwable) {
+                val reason = t.message?.takeIf { it.isNotBlank() } ?: t.javaClass.simpleName
+                _state.update {
+                    it.copy(
+                        configBusy = false,
+                        configError = reason,
+                        toast = "配置无效：$reason",
+                    )
+                }
             }
         }
     }
